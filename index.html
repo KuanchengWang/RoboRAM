@@ -1,0 +1,451 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>RoboRAM: Random-Access Memory for Robots under Task-Progress Shifts</title>
+  <meta name="description" content="RoboRAM lets a robot memory policy rewind or fast-forward its own memory when another agent undoes or completes steps of the task.">
+  <meta name="keywords" content="RoboRAM, robot memory, task-progress shift, world action model, imitation learning, manipulation">
+  <meta property="og:title" content="RoboRAM: Random-Access Memory for Robots under Task-Progress Shifts">
+  <meta property="og:description" content="Memory policies break when another agent undoes or completes a step. RoboRAM rewinds or fast-forwards its memory to where the scene is.">
+  <meta property="og:url" content="https://kuanchengwang.github.io/RoboRAM/">
+  <meta property="og:image" content="https://kuanchengwang.github.io/RoboRAM/static/images/og.jpg">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="static/images/favicon.svg" type="image/svg+xml">
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700;800&display=swap" rel="stylesheet">
+
+  <link rel="stylesheet" href="static/css/bulma.min.css">
+  <link rel="stylesheet" href="static/css/index.css?v=20261202f">
+  <script defer src="static/js/index.js?v=20261202f"></script>
+</head>
+<body>
+
+<!-- scroll progress, drawn as the page's own "memory tape" -->
+<div id="tape-progress" aria-hidden="true"><div class="tape-fill"></div><div class="tape-now">now</div></div>
+
+<nav class="topnav" aria-label="Sections">
+  <a class="brand" href="#top"><span class="brand-bot" aria-hidden="true"></span><span>Robo<b>RAM</b></span></a>
+  <div class="navlinks">
+    <a href="#overview">Overview</a>
+    <a href="#method">Method</a>
+    <a href="#rmbench">RMBench-Δ</a>
+    <a href="#rma">RoboMemArena-Δ</a>
+    <a href="#real">Real Robot</a>
+    <a href="#bibtex">BibTeX</a>
+  </div>
+</nav>
+
+<!-- ================= HERO ================= -->
+<header class="hero-x hero-formal" id="top">
+  <div class="hero-inner">
+    <h1 class="title-f"><span class="ram-name">RoboRAM</span>: Random-Access Memory for Robots under Task-Progress Shifts</h1>
+    <div class="authors-f">
+      <span class="author"><a href="https://www.linkedin.com/in/kuanchengwang/" target="_blank" rel="noopener">Kuancheng Wang</a><sup>1</sup></span>
+      <span class="author">Seungho Yeom<sup>1</sup></span>
+      <span class="author">Yuheng Zhi<sup>1</sup></span>
+      <span class="author">Nikhil Shinde<sup>1</sup></span>
+      <span class="author"><a href="https://www.sainanliu.com/" target="_blank" rel="noopener">Sainan Liu</a><sup>2&dagger;</sup></span>
+      <span class="author"><a href="https://yip.eng.ucsd.edu/" target="_blank" rel="noopener">Michael Yip</a><sup>1,3&dagger;</sup></span>
+    </div>
+    <div class="affils-f">
+      <span><sup>1</sup>UC San Diego</span>
+      <span><sup>2</sup>Intel</span>
+      <span><sup>3</sup>Caltech</span>
+      <span><sup>&dagger;</sup>Equal advising</span>
+    </div>
+    <div class="linkrow">
+      <a class="pill-btn is-main" href="https://arxiv.org/abs/2611.39179" target="_blank" rel="noopener">
+        <svg viewBox="0 0 24 24"><text x="2" y="17" font-size="13" font-weight="800" font-family="JetBrains Mono, monospace" fill="currentColor">aX</text></svg>
+        arXiv</a>
+      <a class="pill-btn is-main" href="https://github.com/KuanchengWang/RoboRAM" target="_blank" rel="noopener">
+        <svg viewBox="0 0 24 24"><path fill="currentColor" d="M12 .5a11.5 11.5 0 0 0-3.64 22.41c.58.1.79-.25.79-.56v-2c-3.2.7-3.88-1.37-3.88-1.37-.53-1.33-1.28-1.69-1.28-1.69-1.05-.71.08-.7.08-.7 1.16.08 1.77 1.19 1.77 1.19 1.03 1.77 2.7 1.26 3.36.96.1-.75.4-1.26.73-1.55-2.55-.29-5.24-1.28-5.24-5.69 0-1.26.45-2.29 1.19-3.1-.12-.29-.52-1.46.11-3.05 0 0 .97-.31 3.17 1.18a11 11 0 0 1 5.77 0c2.2-1.49 3.17-1.18 3.17-1.18.63 1.59.23 2.76.11 3.05.74.81 1.19 1.84 1.19 3.1 0 4.42-2.7 5.39-5.26 5.68.41.36.78 1.06.78 2.14v3.17c0 .31.21.67.8.56A11.5 11.5 0 0 0 12 .5z"/></svg>
+        Code</a>
+      <a class="pill-btn is-main" href="#real">
+        <svg viewBox="0 0 24 24"><rect x="2" y="5" width="15" height="14" rx="3" fill="none" stroke="currentColor" stroke-width="2"/><path d="M17 10l5-3v10l-5-3z" fill="currentColor"/></svg>
+        Robot Videos</a>
+    </div>
+  </div>
+</header>
+
+<!-- mascot artwork, cloned into the playground where it reacts to each shift -->
+<template id="mascot-tpl">
+        <svg class="mascot" viewBox="0 0 260 250" data-mood="idle">
+          <defs>
+            <linearGradient id="headg" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#FFFDF8"/><stop offset="1" stop-color="#F3E6D6"/></linearGradient>
+          </defs>
+          <ellipse class="m-shadow" cx="130" cy="236" rx="78" ry="9" fill="#E9DCCB"/>
+          <g class="m-bob"><g class="m-squash">
+            <!-- body = cassette -->
+            <g class="m-body">
+            <rect x="62" y="152" width="136" height="74" rx="14" fill="#6B4226" stroke="#3B2A1E" stroke-width="4"/>
+            <rect x="78" y="164" width="104" height="34" rx="9" fill="#FBF3E8"/>
+            <g class="m-reel m-reel-l"><circle cx="102" cy="181" r="11" fill="#E6CFB5" stroke="#6B4226" stroke-width="3"/><path d="M102 172v18M93 181h18" stroke="#6B4226" stroke-width="3" stroke-linecap="round"/></g>
+            <g class="m-reel m-reel-r"><circle cx="158" cy="181" r="11" fill="#E6CFB5" stroke="#6B4226" stroke-width="3"/><path d="M158 172v18M149 181h18" stroke="#6B4226" stroke-width="3" stroke-linecap="round"/></g>
+            <rect x="113" y="176" width="34" height="10" rx="3" fill="#C97B6E"/>
+            <text x="130" y="217" text-anchor="middle" font-family="JetBrains Mono, monospace" font-weight="800" font-size="13" fill="#FBF3E8">◀◀ RAM ▶▶</text>
+            </g>
+
+            <!-- head -->
+            <g class="m-head">
+              <line x1="130" y1="22" x2="130" y2="46" stroke="#6B4226" stroke-width="5" stroke-linecap="round"/>
+              <circle class="m-antenna mp on" data-p="ant" cx="130" cy="18" r="9" fill="#C97B6E" stroke="#6B4226" stroke-width="4"/>
+              <path class="m-heart mp" data-p="ant-heart" d="M130 28c-14-9-16-20-8-23c4-1.5 7 .5 8 3.5c1-3 4-5 8-3.5c8 3 6 14-8 23z" fill="#E8746A" stroke="#6B4226" stroke-width="3.5" stroke-linejoin="round"/>
+              <rect x="52" y="44" width="156" height="104" rx="34" fill="url(#headg)" stroke="#6B4226" stroke-width="5"/>
+              <rect x="40" y="80" width="16" height="32" rx="8" fill="#E6CFB5" stroke="#6B4226" stroke-width="4"/>
+              <rect x="204" y="80" width="16" height="32" rx="8" fill="#E6CFB5" stroke="#6B4226" stroke-width="4"/>
+              <g class="m-face">
+                <g class="m-cheeks"><ellipse cx="82" cy="116" rx="10" ry="6" fill="#F2B8AE" opacity=".9"/><ellipse cx="178" cy="116" rx="10" ry="6" fill="#F2B8AE" opacity=".9"/></g>
+                <!-- eyes -->
+                <g class="m-eyes mp on" data-p="e-norm">
+                  <ellipse cx="102" cy="92" rx="10" ry="13" fill="#3B2A1E"/><ellipse cx="158" cy="92" rx="10" ry="13" fill="#3B2A1E"/>
+                  <circle cx="106" cy="86" r="3.5" fill="#fff"/><circle cx="162" cy="86" r="3.5" fill="#fff"/>
+                </g>
+                <g class="mp" data-p="e-wide">
+                  <circle cx="102" cy="90" r="15" fill="#fff" stroke="#3B2A1E" stroke-width="4"/><circle cx="158" cy="90" r="15" fill="#fff" stroke="#3B2A1E" stroke-width="4"/>
+                  <circle class="pup" cx="102" cy="91" r="6" fill="#3B2A1E"/><circle class="pup" cx="158" cy="91" r="6" fill="#3B2A1E"/>
+                </g>
+                <g class="mp" data-p="e-happy" fill="none" stroke="#3B2A1E" stroke-width="5.5" stroke-linecap="round">
+                  <path d="M89 97q13-19 26 0"/><path d="M145 97q13-19 26 0"/>
+                </g>
+                <g class="mp" data-p="e-star" fill="#F2B33D" stroke="#3B2A1E" stroke-width="3" stroke-linejoin="round">
+                  <g transform="translate(102 91)"><path class="tw" d="M0-15L3.8-5.3L14.3-4.6L6.2 2L8.8 12.1L0 6.5L-8.8 12.1L-6.2 2L-14.3-4.6L-3.8-5.3Z"/></g>
+                  <g transform="translate(158 91)"><path class="tw" d="M0-15L3.8-5.3L14.3-4.6L6.2 2L8.8 12.1L0 6.5L-8.8 12.1L-6.2 2L-14.3-4.6L-3.8-5.3Z"/></g>
+                </g>
+                <g class="mp" data-p="e-spiral" fill="none" stroke="#3B2A1E" stroke-width="3.5" stroke-linecap="round">
+                  <path class="spin" d="M102 92a3 3 0 0 1 6 0a6 6 0 0 1-12 0a9 9 0 0 1 18 0a12 12 0 0 1-24 0"/>
+                  <path class="spin" d="M158 92a3 3 0 0 1 6 0a6 6 0 0 1-12 0a9 9 0 0 1 18 0a12 12 0 0 1-24 0"/>
+                </g>
+                <g class="mp" data-p="e-shiny">
+                  <ellipse cx="102" cy="92" rx="12" ry="14" fill="#3B2A1E"/><ellipse cx="158" cy="92" rx="12" ry="14" fill="#3B2A1E"/>
+                  <circle cx="106.5" cy="86" r="5" fill="#fff"/><circle cx="97" cy="98" r="2.6" fill="#fff"/>
+                  <circle cx="162.5" cy="86" r="5" fill="#fff"/><circle cx="153" cy="98" r="2.6" fill="#fff"/>
+                  <path d="M90 104q12 7 24 0M146 104q12 7 24 0" fill="none" stroke="#8CC7F0" stroke-width="3.5" stroke-linecap="round"/>
+                </g>
+                <g class="mp" data-p="e-grump" fill="#3B2A1E">
+                  <path d="M91 90h22a11 12 0 0 1-22 0z"/><path d="M147 90h22a11 12 0 0 1-22 0z"/>
+                </g>
+                <g class="mp" data-p="e-squint" fill="none" stroke="#3B2A1E" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M92 81l17 11l-17 11"/><path d="M168 81l-17 11l17 11"/>
+                </g>
+                <g class="mp" data-p="e-up">
+                  <circle cx="102" cy="92" r="13" fill="#fff" stroke="#3B2A1E" stroke-width="3.5"/><circle cx="158" cy="92" r="13" fill="#fff" stroke="#3B2A1E" stroke-width="3.5"/>
+                  <g class="look"><circle cx="106" cy="86" r="6.5" fill="#3B2A1E"/><circle cx="162" cy="86" r="6.5" fill="#3B2A1E"/></g>
+                </g>
+                <!-- brows -->
+                <g fill="none" stroke="#3B2A1E" stroke-width="4.5" stroke-linecap="round">
+                  <path class="mp" data-p="b-up" d="M88 68q14-9 28 0M144 68q14-9 28 0"/>
+                  <path class="mp" data-p="b-angry" d="M88 70l26 10M172 70l-26 10"/>
+                  <path class="mp" data-p="b-sad" d="M90 77l24-8M170 77l-24-8"/>
+                </g>
+                <!-- mouths -->
+                <g fill="none" stroke="#3B2A1E" stroke-width="4" stroke-linecap="round" stroke-linejoin="round">
+                  <path class="mp on" data-p="m-smile" d="M118 118q12 10 24 0"/>
+                  <path class="mp" data-p="m-cat" d="M115 117q7.5 8 15 0q7.5 8 15 0"/>
+                  <path class="mp tremble" data-p="m-tiny" d="M121 119q9 8 18 0"/>
+                  <path class="mp" data-p="m-wavy" d="M113 122q4.25-6 8.5 0t8.5 0t8.5 0t8.5 0"/>
+                  <path class="mp" data-p="m-frown" d="M118 128q12-11 24 0"/>
+                  <path class="mp" data-p="m-pout" d="M122 126q8-7 16 0"/>
+                  <path class="mp" data-p="m-hmm" d="M123 122q7 3 14-1"/>
+                </g>
+                <ellipse class="mp" data-p="m-o" cx="130" cy="124" rx="7" ry="9" fill="#3B2A1E"/>
+                <g class="mp" data-p="m-grin">
+                  <path d="M113 115h34q0 20-17 20q-17 0-17-20z" fill="#3B2A1E" stroke="#3B2A1E" stroke-width="3" stroke-linejoin="round"/>
+                  <ellipse cx="130" cy="129" rx="8" ry="4.5" fill="#E8867D"/>
+                </g>
+              </g>
+            </g>
+
+            <!-- arms -->
+            <g class="m-arms" fill="none" stroke="#6B4226" stroke-width="7" stroke-linecap="round">
+              <path class="mp on" data-p="al-down" d="M62 170q-26 4-30 28"/>
+              <path class="mp" data-p="al-up" d="M62 168q-30-6-34-42"/>
+              <path class="mp on" data-p="ar-down" d="M198 170q26 4 30 28"/>
+              <path class="mp" data-p="ar-up" d="M198 168q30-6 34-42"/>
+              <path class="mp" data-p="ar-chin" d="M198 168q26-4 8-26"/>
+              <path class="mp" data-p="al-rest" d="M62 170q-18-2-26-18"/>
+              <path class="mp" data-p="ar-rest" d="M198 170q18-2 26-18"/>
+            </g>
+            <g fill="#E6CFB5" stroke="#6B4226" stroke-width="4">
+              <circle class="mp on" data-p="al-down" cx="31" cy="202" r="8"/>
+              <circle class="mp" data-p="al-up" cx="28" cy="124" r="8"/>
+              <circle class="mp on" data-p="ar-down" cx="229" cy="202" r="8"/>
+              <circle class="mp" data-p="ar-up" cx="232" cy="124" r="8"/>
+              <circle class="mp" data-p="ar-chin" cx="205" cy="140" r="8"/>
+              <circle class="mp" data-p="al-rest" cx="36" cy="151" r="8"/>
+              <circle class="mp" data-p="ar-rest" cx="224" cy="151" r="8"/>
+            </g>
+            <g class="mp ar-wave" data-p="ar-wave"><path d="M198 168q30-6 34-42" fill="none" stroke="#6B4226" stroke-width="7" stroke-linecap="round"/><circle cx="232" cy="124" r="8" fill="#E6CFB5" stroke="#6B4226" stroke-width="4"/></g>
+
+            <!-- effects -->
+            <g class="mp fx" data-p="x-bang"><text x="22" y="50" font-family="Inter, system-ui, sans-serif" font-weight="900" font-size="42" fill="#C0675A">!</text></g>
+            <g class="mp fx" data-p="x-bang2"><text x="10" y="50" font-family="Inter, system-ui, sans-serif" font-weight="900" font-size="40" fill="#C0675A">!!</text></g>
+            <g class="mp fx" data-p="x-dots" fill="#C9B49A"><circle class="d1" cx="60" cy="38" r="4"/><circle class="d2" cx="46" cy="27" r="5.5"/><circle class="d3" cx="28" cy="13" r="7.5"/></g>
+            <g class="mp fx" data-p="x-notes" font-family="Inter, system-ui, sans-serif" font-weight="800" fill="#9A5E2C">
+              <text class="n1" x="22" y="50" font-size="24">♪</text><text class="n2" x="6" y="30" font-size="20">♫</text><text class="n3" x="226" y="104" font-size="20">♪</text>
+            </g>
+            <g class="mp fx" data-p="x-hearts" fill="#E8746A">
+              <g transform="translate(234 98) scale(1.4)"><path class="h1" d="M0 6c-7-4.5-8-10-4-11.5c2-.75 3.5.25 4 1.75c.5-1.5 2-2.5 4-1.75c4 1.5 3 7-4 11.5z"/></g>
+              <g transform="translate(34 52) scale(1.2)"><path class="h2" d="M0 6c-7-4.5-8-10-4-11.5c2-.75 3.5.25 4 1.75c.5-1.5 2-2.5 4-1.75c4 1.5 3 7-4 11.5z"/></g>
+              <g transform="translate(18 22) scale(1)"><path class="h3" d="M0 6c-7-4.5-8-10-4-11.5c2-.75 3.5.25 4 1.75c.5-1.5 2-2.5 4-1.75c4 1.5 3 7-4 11.5z"/></g>
+            </g>
+            <g class="mp fx" data-p="x-spark" fill="#F2B33D">
+              <g transform="translate(30 64)"><path class="s1" d="M0-10Q1.6-1.6 10 0Q1.6 1.6 0 10Q-1.6 1.6-10 0Q-1.6-1.6 0-10z"/></g>
+              <g transform="translate(238 74)"><path class="s2" d="M0-10Q1.6-1.6 10 0Q1.6 1.6 0 10Q-1.6 1.6-10 0Q-1.6-1.6 0-10z"/></g>
+              <g transform="translate(46 26) scale(.7)"><path class="s3" d="M0-10Q1.6-1.6 10 0Q1.6 1.6 0 10Q-1.6 1.6-10 0Q-1.6-1.6 0-10z"/></g>
+              <g transform="translate(214 150) scale(.7)"><path class="s1" d="M0-10Q1.6-1.6 10 0Q1.6 1.6 0 10Q-1.6 1.6-10 0Q-1.6-1.6 0-10z"/></g>
+            </g>
+            <g class="mp fx" data-p="x-anger" fill="none" stroke="#D9534F" stroke-width="3.5" stroke-linecap="round">
+              <g transform="translate(196 58)"><path class="pulse" d="M-9-3q6 0 6-6M3-9q0 6 6 6M9 3q-6 0-6 6M-3 9q0-6-6-6"/></g>
+            </g>
+            <g class="mp fx" data-p="x-sweat" fill="#9FD3F5" stroke="#3B78A8" stroke-width="2">
+              <g transform="translate(200 62)"><path class="drip" d="M0-10q8 10 0 15q-8-5 0-15z"/></g>
+              <g transform="translate(60 60) scale(.8)"><path class="drip d2" d="M0-10q8 10 0 15q-8-5 0-15z"/></g>
+            </g>
+            <g class="mp fx" data-p="x-tear" fill="#9FD3F5" stroke="#3B78A8" stroke-width="1.5">
+              <g transform="translate(94 108)"><path class="fall" d="M0-6q5 6 0 9q-5-3 0-9z"/></g>
+              <g transform="translate(166 108)"><path class="fall f2" d="M0-6q5 6 0 9q-5-3 0-9z"/></g>
+            </g>
+            <g class="mp fx" data-p="x-orbit" fill="#F2B33D" stroke="#3B2A1E" stroke-width="2" stroke-linejoin="round">
+              <g><path d="M0-8L2-2.8L7.6-2.5L3.3 1.1L4.7 6.5L0 3.5L-4.7 6.5L-3.3 1.1L-7.6-2.5L-2-2.8Z"/><animateMotion dur="1.5s" repeatCount="indefinite" begin="0s" path="M64 30a66 12 0 1 0 132 0a66 12 0 1 0-132 0"/></g>
+              <g><path d="M0-8L2-2.8L7.6-2.5L3.3 1.1L4.7 6.5L0 3.5L-4.7 6.5L-3.3 1.1L-7.6-2.5L-2-2.8Z"/><animateMotion dur="1.5s" repeatCount="indefinite" begin="-0.5s" path="M64 30a66 12 0 1 0 132 0a66 12 0 1 0-132 0"/></g>
+              <g><path d="M0-8L2-2.8L7.6-2.5L3.3 1.1L4.7 6.5L0 3.5L-4.7 6.5L-3.3 1.1L-7.6-2.5L-2-2.8Z"/><animateMotion dur="1.5s" repeatCount="indefinite" begin="-1s" path="M64 30a66 12 0 1 0 132 0a66 12 0 1 0-132 0"/></g>
+            </g>
+            <g class="mp fx" data-p="x-ffwd" font-family="JetBrains Mono, monospace" font-weight="800">
+              <text class="slide-r" x="2" y="58" font-size="26" fill="#C0675A">▶▶</text>
+            </g>
+            <g class="mp fx" data-p="x-rew" font-family="JetBrains Mono, monospace" font-weight="800">
+              <text class="slide-l" x="2" y="58" font-size="26" fill="#9A5E2C">◀◀</text>
+            </g>
+          </g></g>
+        </svg>
+</template>
+
+<!-- ================= TEASER ================= -->
+<section class="section-x" id="overview">
+  <div class="container is-max-widescreen">
+    <p class="tldr"><span class="tag-x">TL;DR</span> When another agent <b class="bwd">undoes</b> or <b class="fwd">completes</b> a step for the robot, memory policies follow an outdated memory. <b>RoboRAM</b> finds where the scene now sits on its own (observed&nbsp;+&nbsp;imagined) timeline and jumps its memory there: <b class="bwd">rewind</b> or <b class="fwd">fast-forward</b>.</p>
+
+    <figure class="card-x teaser-card">
+      <button class="zoomable" data-full="static/images/teaser.webp" aria-label="Enlarge teaser figure">
+        <img src="static/images/teaser.webp" alt="Teaser: task-progress shifts, how a baseline and RoboRAM react, and results" width="2400" height="1557" fetchpriority="high">
+        <span class="zoom-hint">click to zoom</span>
+      </button>
+      <figcaption><b>Reacting to task-progress shifts.</b> <b>(a)</b> During execution, another agent shifts the task progress forward or backward.
+        <b>(b)</b> A baseline memory policy appends every observation to its memory; after a shift this memory is inconsistent with the world and the policy fails.
+        RoboRAM instead locates the current observation within its memory and revises it, extending it with predicted entries after a forward shift and truncating it after a backward shift.
+        <b>(c)</b> Under task-progress shifts, RoboRAM substantially outperforms all baselines on two simulated benchmarks and on a real robot.</figcaption>
+    </figure>
+
+    <div class="stats">
+      <div class="stat"><div class="stat-k">RMBench-Δ</div><div class="stat-v"><span class="count" data-to="86.6">0</span>%</div><div class="stat-s">success after a shift · best baseline <b>15.6%</b></div></div>
+      <div class="stat"><div class="stat-k">RoboMemArena-Δ</div><div class="stat-v"><span class="count" data-to="51.4">0</span>%</div><div class="stat-s">success after a shift · best baseline <b>5.0%</b></div></div>
+      <div class="stat"><div class="stat-k">Real robot · 2,640 trials</div><div class="stat-v"><span class="count" data-to="78.3">0</span>%</div><div class="stat-s">after a one-step shift · best baseline <b>8.3%</b></div></div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= ABSTRACT ================= -->
+<section class="section-x" id="abstract">
+  <div class="container is-max-desktop">
+    <h2 class="h2-x"><span class="sec-badge">a</span>Abstract</h2>
+    <div class="card-x prose">
+      <p>Robots in shared workspaces must handle other agents, who may undo completed steps of a task or complete upcoming ones. Memory policies learned by imitation degrade sharply under such task-progress shifts, and demonstrating them is labor-intensive, as shifts in either direction at any timestep form a combinatorial space.
+      Our key insight is that such shifts need not be demonstrated, since each moves the scene to a point of the episode that the robot has already observed or can predict, so the robot can recover by moving its memory there.</p>
+      <p>We introduce Robot Random-Access Memory (<b>RoboRAM</b>), a two-stage framework that lets a memory policy jump to any point of its own timeline instead of advancing step by step. A latent world action model extends the observed history with predicted future steps into a pseudo-memory timeline, and a self-supervised memory localizer moves the memory's pointer to the step of this timeline that matches the current observation, rewinding or fast-forwarding it. Trained only on standard demonstrations, RoboRAM is robust to shifts in both directions and competitive with state-of-the-art memory policies on unperturbed episodes.</p>
+      <p>We further introduce <b>RMBench-Δ</b> and <b>RoboMemArena-Δ</b>, task-progress-shifted extensions of two robot memory benchmarks, on which RoboRAM succeeds in 86.6% and 51.4% of shifted episodes, whereas no baseline, including state-of-the-art memory vision-language-action and world action models, exceeds 15.6% and 5.0%. RoboRAM also works as a plug-in for existing world action models, raising LingBot-VA's success on shifted episodes of two tasks from 0% to 51.5% without changing its weights. In <b>2,640 real-robot trials</b>, RoboRAM succeeds in 78.3% of one-step and 61.3% of multi-step shifted trials, against at most 8.3% for any baseline, and without a shift it matches its base world action model and outperforms all other baselines.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ================= METHOD ================= -->
+<section class="section-x" id="method">
+  <div class="container is-max-widescreen">
+    <h2 class="h2-x"><span class="sec-badge">b</span>Method</h2>
+    <p class="lead-x">A shift moves the scene to another step of the episode's <i>own</i> timeline. The memory is still an accurate record, just misplaced, so recovery reduces to <b>finding where the scene now sits</b> and moving the memory's pointer there.</p>
+
+    <!-- interactive playground -->
+    <div class="card-x playground" id="playground">
+      <div class="pg-head">
+        <div>
+          <div class="pg-title">Watch it: shift the task on <i>Clean Dirty Plate</i> <span class="pg-mem">🧠 needs memory</span></div>
+          <div class="pg-sub">The robot puts the lime in the basket, brushes <b>the plate that held it</b>, returns the sponge, then racks that plate. Once the lime is gone the two plates <b>look identical</b>, and brushing leaves no trace: <b>only memory</b> knows which plate to clean and how far the task got. Pick a shift and watch how each memory reacts. A baseline does not go wrong the same way every time, so replay a forward shift to see more.</div>
+        </div>
+        <div class="pg-controls" role="group" aria-label="Playback">
+          <button class="pg-btn replay-btn">↻ Replay</button>
+          <div class="seg pg-speed" role="group" aria-label="Speed"><button data-s="0.5">0.5×</button><button data-s="1" class="is-active">1×</button><button data-s="2">2×</button></div>
+        </div>
+      </div>
+      <div class="pg-choose" role="group" aria-label="Choose a shift"></div>
+      <div class="pg-now">
+        <button class="pg-buddy" aria-label="RoboRAM's reaction. Click to tickle it, or drag it around; it flies back when you let go." title="That's RoboRAM. Poke it, or drag it around!"></button>
+        <div class="pg-say" aria-live="polite"></div>
+        <div class="pg-story" id="pg-story" aria-live="polite"></div>
+      </div>
+      <div class="pg-lanes">
+        <div class="lane" data-lane="base">
+          <div class="lane-name"><span class="lane-ico">⟳</span> Baseline <small>sequential-access memory: appends every frame</small></div>
+          <div class="lane-body">
+            <svg class="scene" viewBox="0 0 300 170"></svg>
+            <div class="lane-right">
+              <div class="tape-label">what its memory says</div>
+              <div class="facts"></div>
+              <div class="tape-label">memory so far</div>
+              <div class="tape"></div>
+              <div class="status"></div>
+            </div>
+          </div>
+        </div>
+        <div class="lane ours" data-lane="ours">
+          <div class="lane-name"><span class="lane-ico">◎</span> RoboRAM <small>random-access memory: jumps to where the scene is</small></div>
+          <div class="lane-body">
+            <svg class="scene" viewBox="0 0 300 170"></svg>
+            <div class="lane-right">
+              <div class="tape-label">what its memory says</div>
+              <div class="facts"></div>
+              <div class="tape-label">memory localizer <small>P(“now” = entry)</small></div>
+              <div class="loc"></div>
+              <div class="tape-label">memory so far</div>
+              <div class="tape"></div>
+              <div class="status"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="pg-legend">
+        <span><i class="cell obs">1</i> observed entry</span>
+        <span><i class="cell future">3</i> imagined entry (pseudo-memory)</span>
+        <span><i class="cell pred">3</i> imagined entry jumped to by a fast-forward</span>
+        <span><i class="cell cut">2</i> cut by a rewind</span>
+        <span><i class="cell ghost">1</i> ghost action: meant for a scene that has since changed</span>
+        <span><i class="lg-phantom"></i> phantom: what an outdated memory still expects</span>
+        <span><i class="cell lost">?</i> lost: matches no step</span>
+        <span><i class="lg-ring"></i> the plate its memory points to</span>
+        <span class="lg-note">Schematic animation. What the baseline does after a forward shift follows behaviors seen in our real-robot videos; the recordings are in the Real Robot section.</span>
+      </div>
+    </div>
+
+    <div class="ops">
+      <div class="op"><div class="op-ico keep">●</div><div><b>Keep</b><p>Scene matches the next entry: write the frame and act.</p></div></div>
+      <div class="op"><div class="op-ico bwd">◀◀</div><div><b>Rewind</b><p>Scene matches an earlier entry: keep only the entries up to it, so the undone step is redone.</p></div></div>
+      <div class="op"><div class="op-ico fwd">▶▶</div><div><b>Fast-forward</b><p>Scene matches an imagined entry: append the predicted entries, so the other agent's steps are not repeated.</p></div></div>
+      <div class="op"><div class="op-ico pause">❚❚</div><div><b>Pause</b><p>Scene matches no entry (someone is still moving things): set the memory aside and restore it later.</p></div></div>
+    </div>
+
+    <figure class="card-x fig-card">
+      <button class="zoomable" data-full="static/images/method.webp" aria-label="Enlarge method figure">
+        <img src="static/images/method.webp" alt="Overview of RoboRAM training" loading="lazy" width="2400" height="1068">
+        <span class="zoom-hint">click to zoom</span>
+      </button>
+      <figcaption><b>Overview of RoboRAM.</b> <b>(a)</b> Training the latent world action model. Its memory holds one entry per past step, and its heads predict the next actions, the current state, future video latents and the next <i>F</i> entries, so that observed and predicted entries form one <b>pseudo-memory timeline</b>.
+        <b>(b)</b> Training the memory localizer on the frozen model, without manual labels. It learns to place a query mimicking a task-progress shift on this timeline and to predict the arm poses back there.</figcaption>
+    </figure>
+
+    <div class="stages">
+      <div class="stage"><span class="stage-n">1</span><div><b>Latent world action model</b><p>A causal transformer whose key–value cache is the memory, one entry per step. A timeline head predicts the next <i>F</i> entries, so the observed past and the imagined future form one timeline. Truncating the cache restores an earlier memory exactly.</p></div></div>
+      <div class="stage"><span class="stage-n">2</span><div><b>Self-supervised memory localizer</b><p>Trained on synthetic shifts made by swapping object states between steps of standard demonstrations, labeled by the frozen model's own predictions. No shift demonstrations, no manual labels, no rewards.</p></div></div>
+      <div class="stage"><span class="stage-n">3</span><div><b>Random access at test time</b><p>A gate allows a revision only when the scene departs from the model's own forecast; the localizer then keeps, rewinds, fast-forwards or pauses the memory. About 25&nbsp;ms per action on an RTX&nbsp;3090.</p></div></div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= SIMULATION ================= -->
+<section class="section-x" id="rmbench">
+  <div class="container is-max-widescreen">
+    <h2 class="h2-x"><span class="sec-badge">c</span>Simulation · RMBench-Δ</h2>
+    <p class="lead-x">Five memory-dependent <b>dual-arm</b> tasks from RMBench. A rendered hand makes one task-progress shift per episode. Each clip is a successful RoboRAM rollout without ghost actions; the other agent's stretch plays in slow motion.</p>
+    <div class="bench" data-bench="rmbench"></div>
+  </div>
+</section>
+
+<section class="section-x" id="rma">
+  <div class="container is-max-widescreen">
+    <h2 class="h2-x"><span class="sec-badge">d</span>Simulation · RoboMemArena-Δ</h2>
+    <p class="lead-x">Eight <b>single-arm</b> tasks from RoboMemArena, where items put into a drawer or a microwave leave the camera's view. Clips play at 3× real time; the other agent's stretch plays at 1.5×.</p>
+    <div class="bench" data-bench="rma"></div>
+  </div>
+</section>
+
+<!-- ================= REAL ROBOT ================= -->
+<section class="section-x" id="real">
+  <div class="container is-max-widescreen">
+    <h2 class="h2-x"><span class="sec-badge">e</span>Real Robot</h2>
+    <p class="lead-x">Six tasks on a Franka Emika Panda, against five baselines. In every shifted trial a person makes one shift by hand while the robot keeps running. No signal marks the shift, so each policy sees it only in the camera images.</p>
+
+    <div class="real-top">
+      <div class="card-x chart-card" id="chart-real"></div>
+      <div class="card-x legend-card">
+        <div class="legend-title">How to read the trial labels</div>
+        <ul class="outcome-legend">
+          <li><span class="badge o-success">✓ Success</span> completes the task.</li>
+          <li><span class="badge o-ghost">👻 Success w/ ghost action</span> passes the task check, but makes a ghost action on the way. It does not count as a success after a shift.</li>
+          <li><span class="badge o-failure">✕ Failure</span> does not complete the task.</li>
+        </ul>
+        <p class="ghost-def"><b>👻 Ghost action:</b> an action meant for a scene that has since changed, such as reaching for an object that is no longer there, or redoing a step that is already done.</p>
+        <p class="legend-note">Every method was run <b>20 trials</b> per task and setting; we filmed only some of them, so the counts on this page are numbers of <b>recorded videos</b>, not of trials. Videos are cropped to the table and play at <b>4×</b>, slowing to <b>real time</b> (<span class="spd-demo">✋ 1×</span> and pink on the timeline in the strip above each video) while the person moves objects.</p>
+      </div>
+    </div>
+
+    <div class="explorer" id="explorer">
+      <div class="ex-step"><span class="ex-n">1</span> Choose a task <span class="ex-hint">pick one, the videos below switch to it</span></div>
+      <div class="task-cards" id="task-cards"></div>
+      <div class="task-info card-x" id="task-info"></div>
+
+      <div class="ex-step ex-step-2"><span class="ex-n">2</span> Compare the methods, shift by shift</div>
+      <p class="ex-note">Each cell plays one recorded trial: for RoboRAM a success when it has one, for each baseline one with its most common outcome in that setting. The counts in each cell header are over the recorded videos (each setting was run 20 times). Click <b>All videos ▾</b> under a cell to see every recorded rollout of that method in that setting.</p>
+
+      <div class="toolbar">
+        <button class="pg-btn" id="sync-all" title="Start every visible rollout from the beginning at the same time">⟲ Restart all together</button>
+        <label class="switch"><input type="checkbox" id="autoplay" checked><span class="track"></span> Autoplay visible videos</label>
+      </div>
+
+      <div id="tests"></div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= BIBTEX ================= -->
+<section class="section-x" id="bibtex">
+  <div class="container is-max-desktop">
+    <h2 class="h2-x"><span class="sec-badge">f</span>BibTeX</h2>
+    <div class="card-x bib">
+      <button class="copy" id="copy-bib">copy</button>
+<pre id="bib-text">@article{wang2026roboram,
+  title   = {RoboRAM: Random-Access Memory for Robots under Task-Progress Shifts},
+  author  = {Wang, Kuancheng and Yeom, Seungho and Zhi, Yuheng and Shinde, Nikhil and Liu, Sainan and Yip, Michael},
+  journal = {arXiv preprint arXiv:2611.39179},
+  year    = {2026}
+}</pre>
+    </div>
+  </div>
+</section>
+
+<footer class="footer-x">
+  <div class="container is-max-desktop">
+    <p>Website adapted from the <a href="https://github.com/nerfies/nerfies.github.io">Nerfies</a> template and licensed under a
+      <a rel="license" href="http://creativecommons.org/licenses/by-sa/4.0/">Creative Commons Attribution-ShareAlike 4.0 International License</a>.</p>
+  </div>
+</footer>
+
+<!-- lightbox -->
+<div class="lightbox" id="lightbox" hidden>
+  <div class="lb-backdrop" data-close></div>
+  <div class="lb-panel" role="dialog" aria-modal="true" aria-labelledby="lb-title">
+    <div class="lb-head">
+      <div class="lb-title" id="lb-title"></div>
+      <button class="lb-x" data-close aria-label="Close">✕</button>
+    </div>
+    <div class="lb-media"></div>
+    <div class="lb-foot">
+      <button class="lb-nav" data-dir="-1" aria-label="Previous trial">‹ prev</button>
+      <div class="lb-speed" role="group" aria-label="Playback speed"></div>
+      <button class="lb-nav" data-dir="1" aria-label="Next trial">next ›</button>
+    </div>
+  </div>
+</div>
+
+<noscript><p style="text-align:center;padding:1rem">Please enable JavaScript to browse the videos.</p></noscript>
+</body>
+</html>

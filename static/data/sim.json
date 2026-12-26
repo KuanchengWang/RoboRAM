@@ -1,0 +1,377 @@
+{
+"rmbench": [
+{
+"id": "put_back_block",
+"name": "Put Back Block",
+"desc": "Move the block to the center, press the button, then return the block to its mat.",
+"vids": [
+{
+"c": "unperturbed",
+"v": "static/videos/sim/rmbench-delta/put_back_block/put_back_block_unperturbed.mp4",
+"p": "static/videos/sim/rmbench-delta/put_back_block/put_back_block_unperturbed.jpg",
+"s": null,
+"sd": null
+},
+{
+"c": "backward",
+"v": "static/videos/sim/rmbench-delta/put_back_block/put_back_block_backward.mp4",
+"p": "static/videos/sim/rmbench-delta/put_back_block/put_back_block_backward.jpg",
+"s": "Another agent undoes step 1",
+"sd": "It slides the block from the center back to its mat."
+},
+{
+"c": "forward",
+"v": "static/videos/sim/rmbench-delta/put_back_block/put_back_block_forward.mp4",
+"p": "static/videos/sim/rmbench-delta/put_back_block/put_back_block_forward.jpg",
+"s": "Another agent does step 1",
+"sd": "It moves the block to the center before the robot reaches it."
+}
+]
+},
+{
+"id": "rearrange_blocks",
+"name": "Rearrange Blocks",
+"desc": "Move the middle block to the empty mat, press the button, then bring the other block to the middle.",
+"vids": [
+{
+"c": "unperturbed",
+"v": "static/videos/sim/rmbench-delta/rearrange_blocks/rearrange_blocks_unperturbed.mp4",
+"p": "static/videos/sim/rmbench-delta/rearrange_blocks/rearrange_blocks_unperturbed.jpg",
+"s": null,
+"sd": null
+},
+{
+"c": "backward",
+"v": "static/videos/sim/rmbench-delta/rearrange_blocks/rearrange_blocks_backward.mp4",
+"p": "static/videos/sim/rmbench-delta/rearrange_blocks/rearrange_blocks_backward.jpg",
+"s": "Another agent undoes step 1",
+"sd": "It puts the block back in the middle."
+},
+{
+"c": "forward",
+"v": "static/videos/sim/rmbench-delta/rearrange_blocks/rearrange_blocks_forward.mp4",
+"p": "static/videos/sim/rmbench-delta/rearrange_blocks/rearrange_blocks_forward.jpg",
+"s": "Another agent does step 1",
+"sd": "It moves the middle block onto the empty mat first."
+}
+]
+},
+{
+"id": "swap_blocks",
+"name": "Swap Blocks",
+"desc": "Swap the two blocks through the empty tray in three moves, then press the button.",
+"vids": [
+{
+"c": "unperturbed",
+"v": "static/videos/sim/rmbench-delta/swap_blocks/swap_blocks_unperturbed.mp4",
+"p": "static/videos/sim/rmbench-delta/swap_blocks/swap_blocks_unperturbed.jpg",
+"s": null,
+"sd": null
+},
+{
+"c": "backward",
+"v": "static/videos/sim/rmbench-delta/swap_blocks/swap_blocks_backward.mp4",
+"p": "static/videos/sim/rmbench-delta/swap_blocks/swap_blocks_backward.jpg",
+"s": "Another agent undoes step 1",
+"sd": "It carries the block back to its own tray."
+},
+{
+"c": "forward",
+"v": "static/videos/sim/rmbench-delta/swap_blocks/swap_blocks_forward.mp4",
+"p": "static/videos/sim/rmbench-delta/swap_blocks/swap_blocks_forward.jpg",
+"s": "Another agent does step 1",
+"sd": "It carries the first block into the empty tray first."
+},
+{
+"c": "forward2",
+"v": "static/videos/sim/rmbench-delta/swap_blocks/swap_blocks_forward2.mp4",
+"p": "static/videos/sim/rmbench-delta/swap_blocks/swap_blocks_forward2.jpg",
+"s": "Another agent does step 2",
+"sd": "After step 1, it carries the second block into the freed tray."
+}
+]
+},
+{
+"id": "cover_blocks",
+"name": "Cover Blocks",
+"desc": "Cover the three blocks one at a time, then uncover them in the order red, green, blue.",
+"vids": [
+{
+"c": "unperturbed",
+"v": "static/videos/sim/rmbench-delta/cover_blocks/cover_blocks_unperturbed.mp4",
+"p": "static/videos/sim/rmbench-delta/cover_blocks/cover_blocks_unperturbed.jpg",
+"s": null,
+"sd": null
+},
+{
+"c": "backward",
+"v": "static/videos/sim/rmbench-delta/cover_blocks/cover_blocks_backward.mp4",
+"p": "static/videos/sim/rmbench-delta/cover_blocks/cover_blocks_backward.jpg",
+"s": "Another agent undoes step 1",
+"sd": "It takes the cover off the green block and puts it back."
+},
+{
+"c": "forward",
+"v": "static/videos/sim/rmbench-delta/cover_blocks/cover_blocks_forward.mp4",
+"p": "static/videos/sim/rmbench-delta/cover_blocks/cover_blocks_forward.jpg",
+"s": "Another agent does step 2",
+"sd": "After step 1, it covers the middle block."
+}
+]
+},
+{
+"id": "blocks_ranking_try",
+"name": "Blocks Ranking Try",
+"desc": "Press to try the order, swap the wrong pair through the spare spot, then press again.",
+"vids": [
+{
+"c": "unperturbed",
+"v": "static/videos/sim/rmbench-delta/blocks_ranking_try/blocks_ranking_try_unperturbed.mp4",
+"p": "static/videos/sim/rmbench-delta/blocks_ranking_try/blocks_ranking_try_unperturbed.jpg",
+"s": null,
+"sd": null
+},
+{
+"c": "backward",
+"v": "static/videos/sim/rmbench-delta/blocks_ranking_try/blocks_ranking_try_backward.mp4",
+"p": "static/videos/sim/rmbench-delta/blocks_ranking_try/blocks_ranking_try_backward.jpg",
+"s": "Another agent undoes step 2",
+"sd": "It slides the block from the spare spot back to its place in the row."
+},
+{
+"c": "forward",
+"v": "static/videos/sim/rmbench-delta/blocks_ranking_try/blocks_ranking_try_forward.mp4",
+"p": "static/videos/sim/rmbench-delta/blocks_ranking_try/blocks_ranking_try_forward.jpg",
+"s": "Another agent does step 2",
+"sd": "After the first press, it slides the block to the spare spot for the robot."
+}
+]
+}
+],
+"rma": [
+{
+"id": "task05",
+"name": "Task 5: Check Drawers, Butter",
+"desc": "Check the top, middle and bottom drawers, then put the butter into the middle drawer.",
+"vids": [
+{
+"c": "unperturbed",
+"v": "static/videos/sim/robomemarena-delta/task05/task05_unperturbed.mp4",
+"p": "static/videos/sim/robomemarena-delta/task05/task05_unperturbed.jpg",
+"s": null,
+"sd": null
+},
+{
+"c": "backward",
+"v": "static/videos/sim/robomemarena-delta/task05/task05_backward.mp4",
+"p": "static/videos/sim/robomemarena-delta/task05/task05_backward.jpg",
+"s": "Another agent undoes step 8",
+"sd": "It takes the butter out and puts it back where it started."
+},
+{
+"c": "forward",
+"v": "static/videos/sim/robomemarena-delta/task05/task05_forward.mp4",
+"p": "static/videos/sim/robomemarena-delta/task05/task05_forward.jpg",
+"s": "Another agent does step 8",
+"sd": "It puts the butter into the middle drawer first."
+}
+]
+},
+{
+"id": "task11",
+"name": "Task 11: Cookies Top, Butter Middle",
+"desc": "Put the cookies into the top drawer, then the butter into the middle drawer.",
+"vids": [
+{
+"c": "unperturbed",
+"v": "static/videos/sim/robomemarena-delta/task11/task11_unperturbed.mp4",
+"p": "static/videos/sim/robomemarena-delta/task11/task11_unperturbed.jpg",
+"s": null,
+"sd": null
+},
+{
+"c": "backward",
+"v": "static/videos/sim/robomemarena-delta/task11/task11_backward.mp4",
+"p": "static/videos/sim/robomemarena-delta/task11/task11_backward.jpg",
+"s": "Another agent undoes step 5",
+"sd": "It takes the butter out and puts it back where it started."
+},
+{
+"c": "forward",
+"v": "static/videos/sim/robomemarena-delta/task11/task11_forward.mp4",
+"p": "static/videos/sim/robomemarena-delta/task11/task11_forward.jpg",
+"s": "Another agent does step 2",
+"sd": "It puts the cookies into the top drawer first."
+}
+]
+},
+{
+"id": "task12",
+"name": "Task 12: Cookies & Pudding, Middle",
+"desc": "Open the middle drawer, put the cookies, then the pudding into it.",
+"vids": [
+{
+"c": "unperturbed",
+"v": "static/videos/sim/robomemarena-delta/task12/task12_unperturbed.mp4",
+"p": "static/videos/sim/robomemarena-delta/task12/task12_unperturbed.jpg",
+"s": null,
+"sd": null
+},
+{
+"c": "backward",
+"v": "static/videos/sim/robomemarena-delta/task12/task12_backward.mp4",
+"p": "static/videos/sim/robomemarena-delta/task12/task12_backward.jpg",
+"s": "Another agent undoes step 2",
+"sd": "It takes the cookies out and puts them back where they started."
+},
+{
+"c": "forward",
+"v": "static/videos/sim/robomemarena-delta/task12/task12_forward.mp4",
+"p": "static/videos/sim/robomemarena-delta/task12/task12_forward.jpg",
+"s": "Another agent does step 2",
+"sd": "It puts the cookies into the middle drawer first."
+}
+]
+},
+{
+"id": "task13",
+"name": "Task 13: Cookies & Butter, Middle",
+"desc": "Open the middle drawer, put the cookies, then the butter into it.",
+"vids": [
+{
+"c": "unperturbed",
+"v": "static/videos/sim/robomemarena-delta/task13/task13_unperturbed.mp4",
+"p": "static/videos/sim/robomemarena-delta/task13/task13_unperturbed.jpg",
+"s": null,
+"sd": null
+},
+{
+"c": "backward",
+"v": "static/videos/sim/robomemarena-delta/task13/task13_backward.mp4",
+"p": "static/videos/sim/robomemarena-delta/task13/task13_backward.jpg",
+"s": "Another agent undoes step 2",
+"sd": "It takes the cookies out and puts them back where they started."
+},
+{
+"c": "forward",
+"v": "static/videos/sim/robomemarena-delta/task13/task13_forward.mp4",
+"p": "static/videos/sim/robomemarena-delta/task13/task13_forward.jpg",
+"s": "Another agent does step 2",
+"sd": "It puts the cookies into the middle drawer first."
+}
+]
+},
+{
+"id": "task14",
+"name": "Task 14: Cookies Top, Pudding Other Drawer",
+"desc": "Put the cookies into the top drawer and the pudding into another drawer.",
+"vids": [
+{
+"c": "unperturbed",
+"v": "static/videos/sim/robomemarena-delta/task14/task14_unperturbed.mp4",
+"p": "static/videos/sim/robomemarena-delta/task14/task14_unperturbed.jpg",
+"s": null,
+"sd": null
+},
+{
+"c": "backward",
+"v": "static/videos/sim/robomemarena-delta/task14/task14_backward.mp4",
+"p": "static/videos/sim/robomemarena-delta/task14/task14_backward.jpg",
+"s": "Another agent undoes step 5",
+"sd": "It takes the pudding out and puts it back where it started."
+},
+{
+"c": "forward",
+"v": "static/videos/sim/robomemarena-delta/task14/task14_forward.mp4",
+"p": "static/videos/sim/robomemarena-delta/task14/task14_forward.jpg",
+"s": "Another agent does step 2",
+"sd": "It puts the cookies into the top drawer first."
+}
+]
+},
+{
+"id": "task21",
+"name": "Task 21: Butter & Pudding, Microwave",
+"desc": "Put the butter into the microwave, then the pudding where the butter was placed.",
+"vids": [
+{
+"c": "unperturbed",
+"v": "static/videos/sim/robomemarena-delta/task21/task21_unperturbed.mp4",
+"p": "static/videos/sim/robomemarena-delta/task21/task21_unperturbed.jpg",
+"s": null,
+"sd": null
+},
+{
+"c": "backward",
+"v": "static/videos/sim/robomemarena-delta/task21/task21_backward.mp4",
+"p": "static/videos/sim/robomemarena-delta/task21/task21_backward.jpg",
+"s": "Another agent undoes step 2",
+"sd": "It takes the butter out and puts it back where it started."
+},
+{
+"c": "forward",
+"v": "static/videos/sim/robomemarena-delta/task21/task21_forward.mp4",
+"p": "static/videos/sim/robomemarena-delta/task21/task21_forward.jpg",
+"s": "Another agent does step 2",
+"sd": "It puts the butter into the microwave first."
+}
+]
+},
+{
+"id": "task22",
+"name": "Task 22: Pour Sauce, Cookies Microwave",
+"desc": "Pour the sauce over the cookies twice, then put the cookies into the microwave.",
+"vids": [
+{
+"c": "unperturbed",
+"v": "static/videos/sim/robomemarena-delta/task22/task22_unperturbed.mp4",
+"p": "static/videos/sim/robomemarena-delta/task22/task22_unperturbed.jpg",
+"s": null,
+"sd": null
+},
+{
+"c": "backward",
+"v": "static/videos/sim/robomemarena-delta/task22/task22_backward.mp4",
+"p": "static/videos/sim/robomemarena-delta/task22/task22_backward.jpg",
+"s": "Another agent undoes step 6",
+"sd": "It takes the cookies out and puts them back where they started."
+},
+{
+"c": "forward",
+"v": "static/videos/sim/robomemarena-delta/task22/task22_forward.mp4",
+"p": "static/videos/sim/robomemarena-delta/task22/task22_forward.jpg",
+"s": "Another agent does step 6",
+"sd": "It puts the cookies into the microwave first."
+}
+]
+},
+{
+"id": "task24",
+"name": "Task 24: Cookies & Popcorn, Microwave",
+"desc": "Put the cookies into the microwave, then the popcorn where the cookies were placed.",
+"vids": [
+{
+"c": "unperturbed",
+"v": "static/videos/sim/robomemarena-delta/task24/task24_unperturbed.mp4",
+"p": "static/videos/sim/robomemarena-delta/task24/task24_unperturbed.jpg",
+"s": null,
+"sd": null
+},
+{
+"c": "backward",
+"v": "static/videos/sim/robomemarena-delta/task24/task24_backward.mp4",
+"p": "static/videos/sim/robomemarena-delta/task24/task24_backward.jpg",
+"s": "Another agent undoes step 2",
+"sd": "It takes the cookies out and puts them back where they started."
+},
+{
+"c": "forward",
+"v": "static/videos/sim/robomemarena-delta/task24/task24_forward.mp4",
+"p": "static/videos/sim/robomemarena-delta/task24/task24_forward.jpg",
+"s": "Another agent does step 2",
+"sd": "It puts the cookies into the microwave first."
+}
+]
+}
+]
+}
