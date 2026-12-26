@@ -1,0 +1,12 @@
+{
+  "rmbench-delta": {
+    "repository": "RoboTwin-Platform/RMBench",
+    "revision": "e43d39ff102ccc4c800c24e0ec54e51c94673822",
+    "env": "RMB_ROOT"
+  },
+  "robomemarena-delta": {
+    "repository": "OpenHelix-Team/RoboMemArena",
+    "revision": "830a31ae7c08fb99f514843275cd264a2bf36f16",
+    "env": "RMA_ROOT"
+  }
+}

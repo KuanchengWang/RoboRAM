@@ -1,0 +1,21 @@
+.DS_Store
+*.part.mp4
+
+# Local evaluation environments and outputs
+*.egg-info/
+__pycache__/
+build/
+dist/
+.venv/
+runs/
+.pytest_cache/
+.ruff_cache/
+
+*.so
+*.log
+.env
+pat.txt
+*.ckpt
+*.pt
+*.safetensors
+.simulators/

@@ -1,0 +1,16 @@
+# Python 3.11, Linux. Install alongside the pinned RoboMemArena source checkout.
+numpy==1.26.4
+scipy>=1.10,<1.18
+mujoco==2.3.2
+robosuite==1.4.0
+gym==0.25.2
+bddl==1.0.1
+easydict==1.13
+opencv-python==4.11.0.86
+PyYAML>=6
+cloudpickle
+imageio
+matplotlib
+tqdm
+termcolor
+future==1.0.0

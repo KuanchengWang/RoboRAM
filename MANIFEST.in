@@ -1,0 +1,6 @@
+include LICENSE NOTICE.md PROTOCOL.md CITATION.cff CONTRIBUTING.md
+include tools/check_site.py
+include examples/*.py examples/*.json
+include setup/*.py setup/*.md setup/*.sh setup/*.c setup/*.patch setup/RMBench-LICENSE
+include tests/*.py
+include docs/rollouts.csv docs/website.md

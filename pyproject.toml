@@ -1,0 +1,34 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "roboram-benchmark"
+version = "0.3.0"
+description = "RoboRAM evaluation tools for RMBench-Δ and RoboMemArena-Δ"
+readme = "README.md"
+requires-python = ">=3.10"
+dependencies = ["numpy>=1.23", "packaging>=23"]
+
+[project.optional-dependencies]
+test = ["pytest>=7"]
+
+[project.scripts]
+roboram-benchmark = "roboram_benchmark.cli:main"
+
+[tool.setuptools.packages.find]
+include = ["roboram_benchmark*"]
+
+[tool.setuptools.package-data]
+"roboram_benchmark" = ["requirements/*.json", "requirements/*.txt"]
+"roboram_benchmark.rmbench_delta" = ["seeds.json"]
+"roboram_benchmark.robomemarena_delta" = ["tasks.json"]
+
+[tool.ruff]
+line-length = 100
+
+[tool.ruff.lint]
+select = ["E4", "E7", "E9", "F", "I", "B", "SIM"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

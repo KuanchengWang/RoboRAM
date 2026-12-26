@@ -1,0 +1,50 @@
+name: Checks
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  benchmark:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          path: code
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.11"
+      - name: Check formatting, citation and packaging
+        working-directory: code
+        run: |
+          python -m pip install build cffconvert ruff==0.17.8
+          ruff check .
+          ruff format --check .
+          cffconvert --validate
+          python -m build
+      - name: Test the installed wheel outside the source directory
+        run: |
+          python -m pip install code/dist/*.whl pytest
+          python -m pip check
+          python -m pytest -q --import-mode=importlib code/tests
+          roboram-benchmark check rmbench-delta --task all --policy roboram_benchmark.examples:WristSweep
+          roboram-benchmark check robomemarena-delta --task all --policy roboram_benchmark.examples:Reach
+      - name: Read the website manifests without downloading videos
+        if: github.repository == 'KuanchengWang/RoboRAM'
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          ref: gh-pages
+          path: site
+          sparse-checkout: static/data
+      - name: Check website media and task coverage
+        if: github.repository == 'KuanchengWang/RoboRAM'
+        run: python code/tools/check_site.py site

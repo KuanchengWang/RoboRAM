@@ -1,0 +1,40 @@
+cff-version: "1.2.0"
+message: "If you use these benchmarks, please cite the RoboRAM paper and the original benchmark you evaluated on."
+title: "RoboRAM benchmarks for task-progress shifts"
+type: software
+authors:
+  - family-names: Wang
+    given-names: Kuancheng
+  - family-names: Yeom
+    given-names: Seungho
+  - family-names: Zhi
+    given-names: Yuheng
+  - family-names: Shinde
+    given-names: Nikhil
+  - family-names: Liu
+    given-names: Sainan
+  - family-names: Yip
+    given-names: Michael
+repository-code: "https://github.com/KuanchengWang/RoboRAM"
+url: "https://kuanchengwang.github.io/RoboRAM/"
+license: MIT
+preferred-citation:
+  type: article
+  title: "RoboRAM: Random-Access Memory for Robots under Task-Progress Shifts"
+  authors:
+    - family-names: Wang
+      given-names: Kuancheng
+    - family-names: Yeom
+      given-names: Seungho
+    - family-names: Zhi
+      given-names: Yuheng
+    - family-names: Shinde
+      given-names: Nikhil
+    - family-names: Liu
+      given-names: Sainan
+    - family-names: Yip
+      given-names: Michael
+  journal: "arXiv preprint arXiv:2611.39179"
+  year: 2026
+  doi: "10.48550/arXiv.2611.39179"
+  url: "https://arxiv.org/abs/2611.39179"

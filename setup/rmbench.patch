@@ -1,0 +1,37 @@
+--- a/envs/_base_task.py
++++ b/envs/_base_task.py
+@@ -220,7 +220,7 @@
+         sapien.render.set_camera_shader_dir("rt")
+         sapien.render.set_ray_tracing_samples_per_pixel(32)
+         sapien.render.set_ray_tracing_path_depth(8)
+-        sapien.render.set_ray_tracing_denoiser("oidn")
++        sapien.render.set_ray_tracing_denoiser("optix")  # 5090-fix: bundled OIDN 2.0.1 lacks sm_120; OptiX is driver-side (restores the intended denoised rendering the demos were collected with)
+
+         # declare sapien scene
+         scene_config = sapien.SceneConfig()
+--- a/envs/robot/planner.py
++++ b/envs/robot/planner.py
+@@ -76,6 +76,7 @@
+                 world_config,
+                 interpolation_dt=1 / 250,
+                 num_trajopt_seeds=1,
++                use_cuda_graph=False,   # TEMP-5090: torch2.7 graph-capture fails in curobo 0.7.8 warmup
+             )
+
+             self.motion_gen = MotionGen(motion_gen_config)
+@@ -86,6 +87,7 @@
+                 interpolation_dt=1 / 250,
+                 num_trajopt_seeds=1,
+                 num_graph_seeds=1,
++                use_cuda_graph=False,   # TEMP-5090
+             )
+             self.motion_gen_batch = MotionGen(motion_gen_config)
+             self.motion_gen_batch.warmup(batch=CONFIGS.ROTATE_NUM)
+--- a/task_config/demo_clean.yml
++++ b/task_config/demo_clean.yml
+@@ -34,4 +34,4 @@
+ save_path: ./data
+ clear_cache_freq: 5
+ collect_data: true
+-eval_video_log: true
++eval_video_log: false # output-only: avoid the upstream ffmpeg size mismatch

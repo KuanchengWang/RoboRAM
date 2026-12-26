@@ -1,0 +1,311 @@
+{
+  "5": {
+    "max_frames": 1400,
+    "stage_objects": [
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      "butter_1",
+      null
+    ],
+    "success_stages": [
+      5,
+      7,
+      8
+    ],
+    "latched_stages": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6
+    ],
+    "truth": [
+      "butter_1"
+    ],
+    "backward": {
+      "stage": 7,
+      "next_joint": [
+        "wooden_cabinet_1_middle_level",
+        "wooden_cabinet_1_bottom_level"
+      ],
+      "delay_min": 0,
+      "delay_max": 50
+    },
+    "forward": {
+      "stage": 7,
+      "container": "wooden_cabinet_1_cabinet_middle",
+      "container_open": {
+        "wooden_cabinet_1_middle_level": "wooden_cabinet_1_cabinet_middle",
+        "wooden_cabinet_1_bottom_level": "wooden_cabinet_1_cabinet_bottom"
+      },
+      "delay_min": 0,
+      "delay_max": 28,
+      "offset": [
+        -0.0012,
+        0.0143,
+        0.0978
+      ]
+    }
+  },
+  "11": {
+    "max_frames": 1550,
+    "stage_objects": [
+      null,
+      "cookies_1",
+      null,
+      null,
+      "butter_1",
+      null
+    ],
+    "success_stages": [
+      1,
+      2,
+      4
+    ],
+    "latched_stages": [],
+    "truth": [
+      "cookies_1",
+      "butter_1"
+    ],
+    "backward": {
+      "stage": 4,
+      "next_joint": "wooden_cabinet_1_middle_level",
+      "delay_min": 0,
+      "delay_max": 27
+    },
+    "forward": {
+      "stage": 1,
+      "container": "wooden_cabinet_1_cabinet_top",
+      "delay_min": 0,
+      "delay_max": 27,
+      "offset": [
+        0.019,
+        -0.0274,
+        0.1799
+      ]
+    }
+  },
+  "12": {
+    "max_frames": 1150,
+    "stage_objects": [
+      null,
+      "cookies_1",
+      "chocolate_pudding_1",
+      null
+    ],
+    "success_stages": [
+      1,
+      2
+    ],
+    "latched_stages": [],
+    "truth": [
+      "cookies_1",
+      "chocolate_pudding_1"
+    ],
+    "backward": {
+      "stage": 1,
+      "delay_min": 0,
+      "delay_max": 13
+    },
+    "forward": {
+      "stage": 1,
+      "container": "wooden_cabinet_1_cabinet_middle",
+      "delay_min": 0,
+      "delay_max": 27,
+      "offset": [
+        -0.0001,
+        -0.0283,
+        0.1181
+      ]
+    }
+  },
+  "13": {
+    "max_frames": 1150,
+    "stage_objects": [
+      null,
+      "cookies_1",
+      "butter_1",
+      null
+    ],
+    "success_stages": [
+      1,
+      2
+    ],
+    "truth": [
+      "cookies_1",
+      "butter_1",
+      "chocolate_pudding_1",
+      "milk_1"
+    ],
+    "backward": {
+      "stage": 1,
+      "delay_min": 0,
+      "delay_max": 6
+    },
+    "forward": {
+      "stage": 1,
+      "container": "wooden_cabinet_1_cabinet_middle",
+      "delay_min": 0,
+      "delay_max": 27,
+      "offset": [
+        -0.0411,
+        0.0174,
+        0.1026
+      ]
+    }
+  },
+  "14": {
+    "max_frames": 1500,
+    "stage_objects": [
+      null,
+      "cookies_1",
+      null,
+      null,
+      "chocolate_pudding_1",
+      null
+    ],
+    "success_stages": [
+      1,
+      2,
+      4
+    ],
+    "latched_stages": [],
+    "truth": [
+      "cookies_1",
+      "chocolate_pudding_1"
+    ],
+    "backward": {
+      "stage": 4,
+      "next_joint": "wooden_cabinet_1_middle_level",
+      "delay_min": 0,
+      "delay_max": 21
+    },
+    "forward": {
+      "stage": 1,
+      "container": "wooden_cabinet_1_cabinet_top",
+      "delay_min": 0,
+      "delay_max": 32,
+      "offset": [
+        0.0013,
+        0.0187,
+        0.1861
+      ]
+    }
+  },
+  "21": {
+    "max_frames": 950,
+    "stage_objects": [
+      null,
+      "butter_1",
+      "chocolate_pudding_1"
+    ],
+    "success_stages": [
+      1,
+      2
+    ],
+    "latched_stages": [],
+    "truth": [
+      "butter_1",
+      "chocolate_pudding_1"
+    ],
+    "backward": {
+      "stage": 1,
+      "delay_min": 0,
+      "delay_max": 3
+    },
+    "forward": {
+      "stage": 1,
+      "container": "microwave_1",
+      "delay_min": 0,
+      "delay_max": 15,
+      "offset": [
+        0.0186,
+        -0.0767,
+        0.0631
+      ]
+    }
+  },
+  "22": {
+    "max_frames": 1300,
+    "stage_objects": [
+      "tomato_sauce_1",
+      "tomato_sauce_1",
+      "tomato_sauce_1",
+      "tomato_sauce_1",
+      null,
+      "cookies_1",
+      null
+    ],
+    "success_stages": [
+      3,
+      5,
+      6
+    ],
+    "latched_stages": [
+      0,
+      1,
+      2
+    ],
+    "truth": [
+      "tomato_sauce_1",
+      "cookies_1"
+    ],
+    "backward": {
+      "stage": 5,
+      "next_joint": "microwave_1_microjoint",
+      "delay_min": 0,
+      "delay_max": 41
+    },
+    "forward": {
+      "stage": 5,
+      "container": "microwave_1",
+      "delay_min": 0,
+      "delay_max": 41,
+      "offset": [
+        0.0056,
+        -0.0799,
+        0.0663
+      ]
+    }
+  },
+  "24": {
+    "max_frames": 1000,
+    "stage_objects": [
+      null,
+      "cookies_1",
+      "popcorn_1"
+    ],
+    "success_stages": [
+      1,
+      2
+    ],
+    "latched_stages": [],
+    "truth": [
+      "cookies_1",
+      "popcorn_1"
+    ],
+    "backward": {
+      "stage": 1,
+      "delay_min": 0,
+      "delay_max": 3
+    },
+    "forward": {
+      "stage": 1,
+      "container": "microwave_1",
+      "delay_min": 0,
+      "delay_max": 15,
+      "offset": [
+        0.0204,
+        -0.0774,
+        0.0663
+      ]
+    }
+  }
+}
